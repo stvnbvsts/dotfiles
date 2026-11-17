@@ -128,3 +128,6 @@ export PATH=$PATH:$ANDROID_HOME/platform-tools
 
 # Only for 1Password
 OP_BIOMETRIC_UNLOCK_ENABLED=true
+
+# Alias for git tag by order
+alias gitag="git for-each-ref --sort=creatordate --format '%(refname) %(creatordate)' refs/tags"
