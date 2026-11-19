@@ -1,7 +1,8 @@
-font-family = "Menlo"
-font-size = 14
-theme = light:Monokai Pro Light Sun,dark:Monokai Pro Octagon
-background-opacity = 0.9
+font-family = "Monofur Nerd Font Mono"
+font-size = 18
+theme = light:Monokai Pro Light Sun,dark:Black Box Recorder
+background-opacity = 0.8
+macos-titlebar-style = hidden
 
 keybind = alt+arrow_right=esc:F
 keybind = option+backspace=text:\x17
