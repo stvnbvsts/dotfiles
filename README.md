@@ -10,7 +10,7 @@ My personal [chezmoi](https://www.chezmoi.io/) repo: dotfiles and machine setup,
 
 ## 1. Bootstrap a new machine
 
-Install chezmoi and apply this repo's dotfiles in one step. Choose `work` or `personal` when prompted.
+Install chezmoi and apply this repo's dotfiles in one step. When prompted, type `w` for `work` or `p` for `personal`.
 
 ```sh
 sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply --no-pager stvnbvsts
@@ -39,7 +39,7 @@ On each laptop, keep the existing chezmoi installation and checkout. Before pull
 chezmoi update --apply=false
 ```
 
-Run `chezmoi init` and choose `work` on your work laptop or `personal` on your personal laptop. If you already maintain a custom local chezmoi config, use `chezmoi edit-config` instead and add `profile = "work"` or `profile = "personal"` under `[data]` in TOML. Reuse the existing `[data]` section if there is one. In YAML or JSON, set the equivalent `data.profile` value.
+Run `chezmoi init` and type `w` on your work laptop or `p` on your personal laptop. If you already maintain a custom local chezmoi config, use `chezmoi edit-config` instead and add `profile = "work"` or `profile = "personal"` under `[data]` in TOML. Reuse the existing `[data]` section if there is one. In YAML or JSON, set the equivalent `data.profile` value.
 
 Preview the changes, then apply them once you're happy with the diff.
 
@@ -48,7 +48,21 @@ chezmoi diff
 chezmoi apply --no-pager
 ```
 
-The profile is saved in the local chezmoi config. To change it later, use `chezmoi edit-config` and repeat the preview and apply. Previously installed apps stay installed when you change profiles.
+### Check or change the saved profile
+
+```sh
+chezmoi execute-template '{{ get . "profile" | default "(unset)" | println }}'
+```
+
+This prints `work`, `personal`, or `(unset)` if the laptop has no saved profile. Plain `chezmoi init` reuses a saved profile. At the interactive prompt, chezmoi accepts a choice as soon as the typed prefix is unique. For example, if the choices were `work` and `weekend`, type `wo` for `work` or `we` for `weekend`.
+
+To set the work profile directly with the repo's generated config, run the following. For a personal laptop, replace `=work` with `=personal`.
+
+```sh
+chezmoi init --prompt --promptChoice 'Laptop profile (w for work or p for personal)=work'
+```
+
+For a custom local config, use `chezmoi edit-config` to change the profile and preserve your other settings. After changing profiles, review `chezmoi diff` before applying. Previously installed apps stay installed.
 
 ### Package installation
 
