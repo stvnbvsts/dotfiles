@@ -5,10 +5,12 @@ My personal [chezmoi](https://www.chezmoi.io/) repo: dotfiles and machine setup,
 ## Contents
 
 - `dot_config/ghostty/config.ghostty` → `~/.config/ghostty/config.ghostty`
+- `dot_config/zellij/config.kdl` → `~/.config/zellij/config.kdl`
+- `dot_zshrc.tmpl` → `~/.zshrc`
 
 ## 1. Bootstrap a new machine
 
-Install chezmoi and apply this repo's dotfiles in one step:
+Install chezmoi and apply this repo's dotfiles in one step. Choose `work` or `personal` when prompted.
 
 ```sh
 sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply --no-pager stvnbvsts
@@ -19,19 +21,40 @@ This:
 2. Clones this repo into `~/.local/share/chezmoi` (the *source directory*).
 3. Applies it, writing the managed files into your actual home directory (the *destination directory*, usually `~`).
 
-If chezmoi is already installed, you can do the same in two steps:
+If chezmoi is already installed on a new machine, you can preview the changes before applying them.
 
 ```sh
-chezmoi init stvnbvsts   # clone the repo, don't apply yet
+chezmoi init stvnbvsts   # clone the repo and choose a profile
 chezmoi diff             # review what would change
 chezmoi apply --no-pager # install packages and write the files
 ```
 
 Using `git@github.com:...` instead of the GitHub username also works if you prefer SSH.
 
+### Migrate an existing laptop
+
+On each laptop, keep the existing chezmoi installation and checkout. Before pulling the profile changes, run `chezmoi diff` and save any local edits you want to keep. Once the changes are in the shared repo, pull them without applying.
+
+```sh
+chezmoi update --apply=false
+```
+
+Run `chezmoi init` and choose `work` on your work laptop or `personal` on your personal laptop. If you already maintain a custom local chezmoi config, use `chezmoi edit-config` instead and add `profile = "work"` or `profile = "personal"` under `[data]` in TOML. Reuse the existing `[data]` section if there is one. In YAML or JSON, set the equivalent `data.profile` value.
+
+Preview the changes, then apply them once you're happy with the diff.
+
+```sh
+chezmoi diff
+chezmoi apply --no-pager
+```
+
+The profile is saved in the local chezmoi config. To change it later, use `chezmoi edit-config` and repeat the preview and apply. Previously installed apps stay installed when you change profiles.
+
 ### Package installation
 
-`run_onchange_before_install-packages.sh.tmpl` installs Homebrew if missing, runs `brew bundle --no-upgrade` using `Brewfile`, installs Oh My Zsh if missing, and selects Homebrew's zsh as the login shell. It runs before writing dotfiles whenever the rendered script or Brewfile changes. Cask installation and login-shell setup can request your macOS administrator password.
+[`packages/Brewfile`](packages/Brewfile) lists shared apps. [`packages/Brewfile.work`](packages/Brewfile.work) and [`packages/Brewfile.personal`](packages/Brewfile.personal) add apps for the selected profile.
+
+`run_onchange_before_install-packages.sh.tmpl` installs Homebrew if missing, runs `brew bundle --no-upgrade` for the shared Brewfile and the selected profile's Brewfile, installs Oh My Zsh if missing, and selects Homebrew's zsh as the login shell. It runs before writing dotfiles when the script, shared Brewfile, or active profile's Brewfile changes. Cask installation and login-shell setup can request your macOS administrator password.
 
 ### Password prompt stuck at “Waiting for data…”
 
@@ -48,7 +71,7 @@ Password entry normally shows no characters. `--no-pager` leaves interactive aut
 
 ## 2. Chezmoi handbook
 
-The core idea: this repo (the **source directory**, `~/.local/share/chezmoi`) holds *representations* of files that get rendered into your **home directory** (the **destination**). You never edit `~/.config/ghostty/config` directly and hope it matches the repo — you go through chezmoi so both stay in sync.
+The core idea: this repo (the **source directory**, `~/.local/share/chezmoi`) holds *representations* of files that get rendered into your **home directory** (the **destination**). You never edit `~/.config/ghostty/config.ghostty` directly and hope it matches the repo — you go through chezmoi so both stay in sync.
 
 ### The two directories
 
@@ -62,16 +85,18 @@ The core idea: this repo (the **source directory**, `~/.local/share/chezmoi`) ho
 The golden rule: **edit through chezmoi, never edit the destination file directly and forget to sync it back.**
 
 ```sh
-chezmoi edit ~/.config/ghostty/config   # opens the *source* file in $EDITOR
+chezmoi edit ~/.config/ghostty/config.ghostty  # opens the source file in $EDITOR
 chezmoi diff                            # preview what would change on disk
 chezmoi apply --no-pager                # install packages and write changes
 ```
 
-If you *did* edit the real file directly (e.g. `~/.config/ghostty/config`) and want to pull that change back into the repo:
+If you *did* edit the real file directly (e.g. `~/.config/ghostty/config.ghostty`) and want to pull that change back into the repo:
 
 ```sh
-chezmoi re-add                # or: chezmoi add ~/.config/ghostty/config
+chezmoi re-add                # or: chezmoi add ~/.config/ghostty/config.ghostty
 ```
+
+For templated files such as `~/.zshrc`, use `chezmoi edit` to update the source template.
 
 Other everyday commands:
 
@@ -87,15 +112,15 @@ chezmoi update --no-pager      # git pull + apply — pick up changes made elsew
 ### Adding a new file to be managed
 
 ```sh
-chezmoi add ~/.zshrc
+chezmoi add ~/.gitconfig
 ```
 
-This copies `~/.zshrc` into the source dir as `dot_zshrc`, tracked in this repo. Commit it like any other file:
+This copies `~/.gitconfig` into the source directory as `dot_gitconfig`. Commit it like any other file.
 
 ```sh
 chezmoi cd
-git add dot_zshrc
-git commit -m "Add zshrc"
+git add dot_gitconfig
+git commit -m "Add Git config"
 git push
 ```
 

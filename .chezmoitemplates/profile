@@ -1,0 +1,5 @@
+{{- $profile := get . "profile" -}}
+{{- if not (has $profile (list "work" "personal")) -}}
+    {{- fail "Choose a laptop profile with chezmoi init, or set data.profile to work or personal with chezmoi edit-config." -}}
+{{- end -}}
+{{- $profile -}}

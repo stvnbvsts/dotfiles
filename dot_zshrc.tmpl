@@ -1,3 +1,4 @@
+{{- $profile := includeTemplate "profile" . -}}
 # If you come from bash you might have to change your $PATH.
 # export PATH=$HOME/bin:$HOME/.local/bin:/usr/local/bin:$PATH
 
@@ -119,15 +120,18 @@ alias lt="eza --icons --long --header --git --sort=modified"
 source $HOMEBREW_PREFIX/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 # zsh-autosuggestions
 source $HOMEBREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+{{- if eq $profile "personal" }}
 
 # Android development for Expo/RN
 export JAVA_HOME=/Library/Java/JavaVirtualMachines/zulu-17.jdk/Contents/Home
 export ANDROID_HOME=$HOME/Library/Android/sdk
 export PATH=$PATH:$ANDROID_HOME/emulator
 export PATH=$PATH:$ANDROID_HOME/platform-tools
+{{- else if eq $profile "work" }}
 
-# Only for 1Password
-OP_BIOMETRIC_UNLOCK_ENABLED=true
+# 1Password CLI desktop app integration
+export OP_BIOMETRIC_UNLOCK_ENABLED=true
+{{- end }}
 
 # Alias for git tag by order
 alias gitag="git for-each-ref --sort=creatordate --format '%(refname) %(creatordate)' refs/tags"

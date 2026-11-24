@@ -1,0 +1,6 @@
+cask "visual-studio-code"
+cask "orbstack"
+cask "bruno"
+cask "slack"
+cask "1password"
+cask "1password-cli"

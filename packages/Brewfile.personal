@@ -1,0 +1,12 @@
+brew "railway"
+brew "watchman"
+brew "cocoapods"
+brew "yt-dlp"
+brew "ffmpeg"
+
+cask "protonvpn"
+cask "discord"
+cask "calibre"
+cask "reaper"
+cask "zulu@17"
+cask "handy"

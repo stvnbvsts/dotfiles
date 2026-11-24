@@ -1,0 +1,3 @@
+{{- $profile := promptChoiceOnce . "profile" "Laptop profile" (list "work" "personal") -}}
+[data]
+    profile = {{ $profile | quote }}

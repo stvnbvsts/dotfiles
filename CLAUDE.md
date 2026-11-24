@@ -28,22 +28,22 @@ chezmoi encodes destination path and file behavior in the *source* filename:
 | Source | Destination | Notes |
 |---|---|---|
 | `dot_config/ghostty/config.ghostty` | `~/.config/ghostty/config.ghostty` | `dot_` → `.`; `config.ghostty` is Ghostty's config filename since 1.2.3 (was `config`) |
-| `dot_zshrc` | `~/.zshrc` | Oh My Zsh config; expects `~/.oh-my-zsh` to exist |
-| `Brewfile` | *(not applied — see `.chezmoiignore`)* | consumed by the install script, not written to `$HOME` |
+| `dot_zshrc.tmpl` | `~/.zshrc` | Shared Oh My Zsh settings with profile-specific environment variables |
+| `packages/` | *(source only)* | Brewfiles used by the installer |
 | `run_onchange_before_install-packages.sh.tmpl` | *(script, not a file)* | see below |
 
-`.chezmoiignore` lists source paths that should **not** be applied to `$HOME` as literal files — currently just `Brewfile`, which is machine-setup input, not a dotfile.
+Use the [README migration steps](README.md#migrate-an-existing-laptop) when selecting a profile on an existing checkout. To render templates without changing local configuration, pass `--override-data '{"profile":"work"}'` or `--override-data '{"profile":"personal"}'`.
 
 ### Package installation flow (`run_onchange_before_install-packages.sh.tmpl`)
 
 - **`run_`** — this is a script, executed during `chezmoi apply`, not written to disk as a dotfile.
-- **`onchange_`** — chezmoi hashes the *rendered* script content and only reruns it when that hash changes. The Brewfile's contents are pulled into the hash via `{{ include "Brewfile" | sha256sum }}` in a comment, so editing `Brewfile` is what actually triggers a rerun (the script body itself rarely changes).
+- **`onchange_`** — the rendered script includes the hashes of the shared Brewfile and the active profile's Brewfile. Changes to either list trigger a rerun for that profile.
 - **`before_`** — this script runs before chezmoi writes any managed files, sorted alongside them by target path. This ordering is intentional: if a package's install process can clobber a dotfile chezmoi is about to write (e.g. Oh My Zsh's installer overwrites `~/.zshrc` with its own default on first run), the package must be installed *first* so chezmoi's own file write happens last and wins.
-- The script self-bootstraps Homebrew if missing (arch-aware: `{{ .chezmoi.arch }}` picks `/opt/homebrew` vs `/usr/local`), then runs `brew bundle --file="{{ .chezmoi.sourceDir }}/Brewfile"`. `brew bundle` is idempotent — already-installed casks/formulae are skipped, not reinstalled or errored on.
+- The script bootstraps Homebrew if needed, then runs `brew bundle --no-upgrade` for the shared Brewfile and the active profile's Brewfile.
 
 ### Adding a new package
 
-Edit `Brewfile` (add a `cask "..."` or `brew "..."` line) — the onchange hash picks up the change automatically on the next `chezmoi apply`. No need to touch the script itself unless the install *logic* changes.
+Add a `cask "..."` or `brew "..."` entry under `packages/`. Use `Brewfile` for shared packages and `Brewfile.work` or `Brewfile.personal` for profile-specific packages.
 
 ### Adding a new dotfile
 
