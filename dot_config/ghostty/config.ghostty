@@ -1,7 +1,7 @@
 font-family = Monofur Nerd Font Mono
 font-size = 17
 theme = light:Monokai Pro Light Sun,dark:Black Box Recorder
-background-opacity = 0.8
+background-opacity = 0.9
 macos-titlebar-style = hidden
 
 keybind = alt+arrow_right=esc:F
