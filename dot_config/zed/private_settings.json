@@ -7,6 +7,11 @@
 // custom settings, run `zed: open default settings` from the
 // command palette (cmd-shift-p / ctrl-shift-p)
 {
+  // Themes below come from these extensions; Zed installs them on startup if missing.
+  "auto_install_extensions": {
+    "tokyo-night": true,
+    "catppuccin-icons": true
+  },
   "window_decorations": "client",
   "use_system_window_tabs": false,
   "focus_follows_mouse": {
@@ -109,5 +114,5 @@
     "mode": "system",
     "light": "Tokyo Night Light",
     "dark": "Tokyo Night Storm"
-  },
+  }
 }

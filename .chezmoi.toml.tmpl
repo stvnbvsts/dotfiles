@@ -1,3 +1,6 @@
 {{- $profile := promptChoiceOnce . "profile" "Laptop profile (w for work or p for personal)" (list "work" "personal") -}}
+# Disable the pager: less can deadlock with sudo/installer password prompts.
+pager = ""
+
 [data]
     profile = {{ $profile | quote }}

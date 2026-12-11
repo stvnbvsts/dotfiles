@@ -16,6 +16,10 @@ if ! command -v brew >/dev/null 2>&1; then
 {{ end -}}
 fi
 
+# Homebrew's recommended login-shell PATH setup; append-only so lines other installers add to ~/.zprofile survive.
+BREW_SHELLENV="eval \"\$($(brew --prefix)/bin/brew shellenv)\""
+grep -qxF "$BREW_SHELLENV" "$HOME/.zprofile" 2>/dev/null || echo "$BREW_SHELLENV" >> "$HOME/.zprofile"
+
 brew bundle --no-upgrade --file="{{ .chezmoi.sourceDir }}/{{ $sharedBrewfile }}"
 brew bundle --no-upgrade --file="{{ .chezmoi.sourceDir }}/{{ $profileBrewfile }}"
 

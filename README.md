@@ -4,7 +4,9 @@ My personal [chezmoi](https://www.chezmoi.io/) repo: dotfiles and machine setup,
 
 ## Contents
 
+- `dot_config/btop/btop.conf` → `~/.config/btop/btop.conf`
 - `dot_config/ghostty/config.ghostty` → `~/.config/ghostty/config.ghostty`
+- `dot_config/zed/private_settings.json` → `~/.config/zed/settings.json` (perms `600`)
 - `dot_config/zellij/config.kdl` → `~/.config/zellij/config.kdl`
 - `dot_zshrc.tmpl` → `~/.zshrc`
 
@@ -28,7 +30,7 @@ If chezmoi is already installed on a new machine, you can preview the changes be
 ```sh
 chezmoi init stvnbvsts   # clone the repo and choose a profile
 chezmoi diff             # review what would change
-chezmoi apply --no-pager # install packages and write the files
+chezmoi apply            # install packages and write the files
 ```
 
 Using `git@github.com:...` instead of the GitHub username also works if you prefer SSH.
@@ -47,7 +49,7 @@ Preview the changes, then apply them once you're happy with the diff.
 
 ```sh
 chezmoi diff
-chezmoi apply --no-pager
+chezmoi apply
 ```
 
 ### Check or change the saved profile
@@ -70,11 +72,11 @@ For a custom local config, use `chezmoi edit-config` to change the profile and p
 
 [`packages/Brewfile`](packages/Brewfile) lists shared apps. [`packages/Brewfile.work`](packages/Brewfile.work) and [`packages/Brewfile.personal`](packages/Brewfile.personal) add apps for the selected profile.
 
-`run_onchange_before_install-packages.sh.tmpl` installs Homebrew if missing, runs `brew bundle --no-upgrade` for the shared Brewfile and the selected profile's Brewfile, installs Oh My Zsh if missing, and selects Homebrew's zsh as the login shell. It runs before writing dotfiles when the script, shared Brewfile, or active profile's Brewfile changes. Cask installation and login-shell setup can request your macOS administrator password.
+`run_onchange_before_install-packages.sh.tmpl` installs Homebrew if missing, adds Homebrew's `PATH` setup to `~/.zprofile` if missing (other lines in that file are left alone), runs `brew bundle --no-upgrade` for the shared Brewfile and the selected profile's Brewfile, installs Oh My Zsh if missing, and selects Homebrew's zsh as the login shell. It runs before writing dotfiles when the script, shared Brewfile, or active profile's Brewfile changes. Cask installation and login-shell setup can request your macOS administrator password.
 
 ### Password prompt stuck at “Waiting for data…”
 
-“Waiting for data... (^X or interrupt to abort)” is a message from the `less` pager. If it appears alongside `Password:`, the pager and an installer or `sudo` prompt may be competing for terminal input. Oh My Zsh defaults `PAGER` to `less`, so changing terminal apps does not necessarily avoid it.
+“Waiting for data... (^X or interrupt to abort)” is a message from the `less` pager. If it appears alongside `Password:`, the pager and an installer or `sudo` prompt may be competing for terminal input. Oh My Zsh defaults `PAGER` to `less`, so changing terminal apps does not necessarily avoid it. This repo's chezmoi config sets `pager = ""`, so this should only happen on a laptop whose config predates that setting (run `chezmoi init` to regenerate it) or on the very first bootstrap if `--no-pager` is left out.
 
 Stop the stuck invocation with Ctrl-C (if still in `less`, press `q` to exit it), then run these commands separately in the same terminal:
 
@@ -103,7 +105,7 @@ The golden rule: **edit through chezmoi, never edit the destination file directl
 ```sh
 chezmoi edit ~/.config/ghostty/config.ghostty  # opens the source file in $EDITOR
 chezmoi diff                            # preview what would change on disk
-chezmoi apply --no-pager                # install packages and write changes
+chezmoi apply                           # install packages and write changes
 ```
 
 If you *did* edit the real file directly (e.g. `~/.config/ghostty/config.ghostty`) and want to pull that change back into the repo:
@@ -120,9 +122,9 @@ Other everyday commands:
 chezmoi cd                    # drop into a subshell inside the source dir (plain `cd`/git work here)
 chezmoi status                # what's changed, source vs. destination
 chezmoi diff                  # full diff of pending changes
-chezmoi apply --no-pager -v    # apply, verbosely, with interactive prompts
-chezmoi apply --dry-run -v     # see what *would* happen without writing anything
-chezmoi update --no-pager      # git pull + apply — pick up changes made elsewhere
+chezmoi apply -v              # apply, verbosely, with interactive prompts
+chezmoi apply --dry-run -v    # see what *would* happen without writing anything
+chezmoi update                # git pull + apply — pick up changes made elsewhere
 ```
 
 ### Adding a new file to be managed
