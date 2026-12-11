@@ -13,13 +13,15 @@ My personal [chezmoi](https://www.chezmoi.io/) repo: dotfiles and machine setup,
 Install chezmoi and apply this repo's dotfiles in one step. When prompted, type `w` for `work` or `p` for `personal`.
 
 ```sh
-sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply --no-pager stvnbvsts
+sh -c "$(curl -fsLS get.chezmoi.io)" -- -b "$TMPDIR" init --apply --no-pager stvnbvsts; rm -f "$TMPDIR/chezmoi"
 ```
 
 This:
-1. Downloads and installs the `chezmoi` binary (to `~/.local/bin` if you don't already have it).
+1. Downloads a temporary `chezmoi` binary into `$TMPDIR` (not on `PATH`), then deletes it when the command finishes, even if setup fails. If it fails, rerun the same command.
 2. Clones this repo into `~/.local/share/chezmoi` (the *source directory*).
-3. Applies it, writing the managed files into your actual home directory (the *destination directory*, usually `~`).
+3. Applies it: installs Homebrew and the Brewfile packages, including `chezmoi` itself, then writes the managed files into your home directory (the *destination directory*, usually `~`).
+
+Open a new terminal afterwards. The new shell picks up Homebrew's `PATH`, so `chezmoi` works from then on.
 
 If chezmoi is already installed on a new machine, you can preview the changes before applying them.
 

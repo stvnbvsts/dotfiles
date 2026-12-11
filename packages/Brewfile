@@ -1,4 +1,5 @@
 brew "zsh"
+brew "chezmoi"
 brew "zellij"
 brew "btop"
 brew "gh"
