@@ -9,6 +9,7 @@ brew "zsh-autosuggestions"
 brew "eza"
 
 cask "zen"
+cask "cra"
 cask "spotify"
 cask "ghostty"
 cask "telegram"
